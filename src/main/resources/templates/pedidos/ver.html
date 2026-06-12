@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Detalle Pedido')}"></head>
+<body>
+
+<div th:replace="~{fragments/layout :: sidebar}"></div>
+
+<div class="main-wrap">
+    <div th:replace="~{fragments/layout :: topbar('Detalle del Pedido', 'Información completa del pedido')}"></div>
+    
+    <div class="page-content" style="max-width: 1000px; margin: 0 auto;">
+        <div th:replace="~{fragments/layout :: alerts}"></div>
+        
+        <div class="card-pro">
+            <div class="card-head">
+                <div class="card-title">🧾 PEDIDO #<span th:text="${pedido.id}"></span></div>
+                <span th:if="${pedido.estado == 'PENDIENTE'}" class="badge-custom badge-warning">Pendiente</span>
+                <span th:if="${pedido.estado == 'PAGADO'}" class="badge-custom badge-info">Pagado</span>
+                <span th:if="${pedido.estado == 'EN_CAMINO'}" class="badge-custom badge-info">En Camino</span>
+                <span th:if="${pedido.estado == 'ENTREGADO'}" class="badge-custom badge-success">Entregado</span>
+            </div>
+            
+            <div style="display: grid; grid-template-columns: repeat(2, 1fr); gap: 20px; margin-bottom: 24px;">
+                <div>
+                    <p><strong>📅 Fecha:</strong> <span th:text="${#temporals.format(pedido.fechaPedido, 'dd/MM/yyyy HH:mm')}"></span></p>
+                    <p><strong>👤 Cliente:</strong> <span th:text="${pedido.cliente != null ? pedido.cliente.nombre : 'N/A'}"></span></p>
+                    <p><strong>📞 Teléfono:</strong> <span th:text="${pedido.cliente != null ? pedido.cliente.telefono : 'N/A'}"></span></p>
+                </div>
+                <div>
+                    <p><strong>🏷️ Tipo:</strong> 
+                        <span th:if="${pedido.tipoPedido == 'LOCAL'}" class="badge-custom badge-info">Local</span>
+                        <span th:if="${pedido.tipoPedido == 'DOMICILIO'}" class="badge-custom badge-warning">Domicilio</span>
+                    </p>
+                    <p th:if="${pedido.repartidor != null}"><strong>🚚 Repartidor:</strong> <span th:text="${pedido.repartidor.nombre}"></span></p>
+                    <p th:if="${pedido.fechaEntrega != null}"><strong>✅ Entregado:</strong> <span th:text="${#temporals.format(pedido.fechaEntrega, 'dd/MM/yyyy HH:mm')}"></span></p>
+                </div>
+            </div>
+            
+            <hr style="margin: 16px 0; border-color: var(--border);">
+            
+            <div class="card-head">
+                <div class="card-title">📦 PRODUCTOS</div>
+            </div>
+            
+            <table class="tbl">
+                <thead>
+                    <tr><th>Producto</th><th>Cantidad</th><th>Precio Unit.</th><th>Subtotal</th></tr>
+                </thead>
+                <tbody>
+                    <tr th:each="detalle : ${pedido.detalles}">
+                        <td th:text="${detalle.producto.nombre}">-</td>
+                        <td th:text="${detalle.cantidad}">0</td>
+                        <td>$<span th:text="${#numbers.formatDecimal(detalle.precioUnitario, 0, 'COMMA', 0, 'POINT')}">0</span></td>
+                        <td>$<span th:text="${#numbers.formatDecimal(detalle.subtotal, 0, 'COMMA', 0, 'POINT')}">0</span></td>
+                    </tr>
+                </tbody>
+            </table>
+            
+            <hr style="margin: 16px 0; border-color: var(--border);">
+            
+            <div style="text-align: right;">
+                <p><strong>Subtotal:</strong> $<span th:text="${#numbers.formatDecimal(pedido.subtotal, 0, 'COMMA', 0, 'POINT')}">0</span></p>
+                <p th:if="${pedido.costoEnvio > 0}"><strong>Costo Envío:</strong> $<span th:text="${#numbers.formatDecimal(pedido.costoEnvio, 0, 'COMMA', 0, 'POINT')}">0</span></p>
+                <h3><strong>TOTAL:</strong> $<span th:text="${#numbers.formatDecimal(pedido.total, 0, 'COMMA', 0, 'POINT')}">0</span></h3>
+            </div>
+            
+            <hr style="margin: 16px 0; border-color: var(--border);">
+            
+            <div style="display: flex; gap: 12px; justify-content: flex-end;">
+                <a th:href="@{/pedidos}" class="btn-secondary-custom">
+                    <i class="ti ti-arrow-left"></i> Volver
+                </a>
+                <a th:if="${pedido.estado == 'PENDIENTE'}" 
+                   th:href="@{/pedidos/cambiar-estado/{id}/{estado}(id=${pedido.id}, estado='PAGADO')}" 
+                   class="btn-primary-custom">
+                    <i class="ti ti-credit-card"></i> Marcar Pagado
+                </a>
+                <a th:if="${pedido.estado == 'PAGADO' and pedido.tipoPedido == 'DOMICILIO'}" 
+                   th:href="@{/pedidos/cambiar-estado/{id}/{estado}(id=${pedido.id}, estado='EN_CAMINO')}" 
+                   class="btn-primary-custom">
+                    <i class="ti ti-truck"></i> Marcar En Camino
+                </a>
+                <a th:if="${pedido.estado == 'EN_CAMINO' or (pedido.estado == 'PAGADO' and pedido.tipoPedido == 'LOCAL')}" 
+                   th:href="@{/pedidos/cambiar-estado/{id}/{estado}(id=${pedido.id}, estado='ENTREGADO')}" 
+                   class="btn-primary-custom">
+                    <i class="ti ti-check"></i> Marcar Entregado
+                </a>
+                <a th:if="${pedido.estado == 'ENTREGADO' or pedido.estado == 'PAGADO'}" 
+                   th:href="@{/pedidos/facturar/{id}(id=${pedido.id})}" 
+                   class="btn-primary-custom" target="_blank">
+                    <i class="ti ti-file-invoice"></i> Descargar Factura
+                </a>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div th:replace="~{fragments/layout :: scripts}"></div>
+</body>
+</html>

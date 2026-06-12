@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Pedidos')}"></head>
+<body>
+
+<div th:replace="~{fragments/layout :: sidebar}"></div>
+
+<div class="main-wrap">
+    <div th:replace="~{fragments/layout :: topbar('Pedidos', 'Gestión de pedidos locales y domicilios')}"></div>
+    
+    <div class="page-content">
+        <div th:replace="~{fragments/layout :: alerts}"></div>
+        
+        <div class="card-pro">
+            <div class="card-head">
+                <div class="card-title">🛒 LISTA DE PEDIDOS</div>
+                <a href="/pedidos/nuevo" class="btn-primary-custom">+ Nuevo Pedido</a>
+            </div>
+            
+            <div style="overflow-x: auto;">
+                <table class="tbl">
+                    <thead>
+                        <tr>
+                            <th>ID</th>
+                            <th>Fecha</th>
+                            <th>Cliente</th>
+                            <th>Tipo</th>
+                            <th>Total</th>
+                            <th>Estado</th>
+                            <th>Acciones</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr th:each="pedido : ${pedidos}">
+                            <td th:text="${pedido.id}">1</td>
+                            <td th:text="${#temporals.format(pedido.fechaPedido, 'dd/MM/yyyy HH:mm')}">-</td>
+                            <td th:text="${pedido.cliente != null ? pedido.cliente.nombre : 'N/A'}">-</td>
+                            <td>
+                                <span th:if="${pedido.tipoPedido == 'LOCAL'}" class="badge-custom badge-info">🏪 Local</span>
+                                <span th:if="${pedido.tipoPedido == 'DOMICILIO'}" class="badge-custom badge-warning">🏍️ Domicilio</span>
+                            </td>
+                            <td>$<span th:text="${#numbers.formatDecimal(pedido.total, 0, 'COMMA', 0, 'POINT')}">0</span></td>
+                            <td>
+                                <span th:if="${pedido.estado == 'PENDIENTE'}" class="badge-custom badge-warning">⏳ Pendiente</span>
+                                <span th:if="${pedido.estado == 'PAGADO'}" class="badge-custom badge-info">💰 Pagado</span>
+                                <span th:if="${pedido.estado == 'EN_CAMINO'}" class="badge-custom badge-info">🚚 En Camino</span>
+                                <span th:if="${pedido.estado == 'ENTREGADO'}" class="badge-custom badge-success">✅ Entregado</span>
+                            </td>
+                            <td style="white-space: nowrap;">
+                                <!-- Ver detalle -->
+                                <a th:href="@{/pedidos/ver/{id}(id=${pedido.id})}" class="btn-icon-custom" title="Ver detalle" style="display: inline-flex; align-items: center; gap: 4px; background: #3b82f6; color: white; padding: 6px 12px; border-radius: 6px; text-decoration: none; margin-right: 5px;">
+                                    <i class="ti ti-eye"></i> Ver
+                                </a>
+                                
+                                <!-- Pagar (solo pendiente) -->
+                                <a th:if="${pedido.estado == 'PENDIENTE'}" 
+                                   th:href="@{/pedidos/cambiar-estado/{id}/{estado}(id=${pedido.id}, estado='PAGADO')}" 
+                                   class="btn-icon-custom" style="display: inline-flex; align-items: center; gap: 4px; background: #10b981; color: white; padding: 6px 12px; border-radius: 6px; text-decoration: none; margin-right: 5px;">
+                                    <i class="ti ti-credit-card"></i> Pagar
+                                </a>
+                                
+                                <!-- Enviar (solo pagado y domicilio) -->
+                                <a th:if="${pedido.estado == 'PAGADO' and pedido.tipoPedido == 'DOMICILIO'}" 
+                                   th:href="@{/pedidos/cambiar-estado/{id}/{estado}(id=${pedido.id}, estado='EN_CAMINO')}" 
+                                   class="btn-icon-custom" style="display: inline-flex; align-items: center; gap: 4px; background: #f59e0b; color: white; padding: 6px 12px; border-radius: 6px; text-decoration: none; margin-right: 5px;">
+                                    <i class="ti ti-truck"></i> Enviar
+                                </a>
+                                
+                                <!-- Entregar -->
+                                <a th:if="${pedido.estado == 'EN_CAMINO' or (pedido.estado == 'PAGADO' and pedido.tipoPedido == 'LOCAL')}" 
+                                   th:href="@{/pedidos/cambiar-estado/{id}/{estado}(id=${pedido.id}, estado='ENTREGADO')}" 
+                                   class="btn-icon-custom" style="display: inline-flex; align-items: center; gap: 4px; background: #8b5cf6; color: white; padding: 6px 12px; border-radius: 6px; text-decoration: none; margin-right: 5px;">
+                                    <i class="ti ti-check"></i> Entregar
+                                </a>
+                                
+                                <!-- Factura -->
+                                <a th:if="${pedido.estado == 'ENTREGADO' or pedido.estado == 'PAGADO'}" 
+                                   th:href="@{/pedidos/facturar/{id}(id=${pedido.id})}" 
+                                   class="btn-icon-custom" style="display: inline-flex; align-items: center; gap: 4px; background: #6b7280; color: white; padding: 6px 12px; border-radius: 6px; text-decoration: none;" target="_blank">
+                                    <i class="ti ti-file-invoice"></i> Factura
+                                </a>
+                            </td>
+                        </tr>
+                        <tr th:if="${pedidos.isEmpty()}">
+                            <td colspan="7" style="text-align: center; padding: 48px;">
+                                <i class="ti ti-shopping-cart" style="font-size: 48px; color: #9ca3af;"></i><br>
+                                No hay pedidos registrados
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div th:replace="~{fragments/layout :: scripts}"></div>
+</body>
+</html>

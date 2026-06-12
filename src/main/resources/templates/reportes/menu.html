@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head th:replace="~{fragments/layout :: head('Reportes')}"></head>
+<body>
+
+<div th:replace="~{fragments/layout :: sidebar}"></div>
+
+<div class="main-wrap">
+    <div th:replace="~{fragments/layout :: topbar('Reportes', 'Análisis y estadísticas del negocio')}"></div>
+    
+    <div class="page-content">
+        <div th:replace="~{fragments/layout :: alerts}"></div>
+        
+        <div class="card-pro">
+            <div class="card-head">
+                <div class="card-title">📊 CENTRO DE REPORTES</div>
+            </div>
+            
+            <div class="report-grid" style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 24px;">
+                <!-- Tarjetas de reportes -->
+                <a href="/reportes/ventas" class="report-card" style="background: white; border-radius: 16px; padding: 28px 20px; text-align: center; border: 1px solid #e2e8f0; text-decoration: none; transition: all 0.3s; display: block;">
+                    <div style="width: 70px; height: 70px; border-radius: 20px; display: inline-flex; align-items: center; justify-content: center; margin-bottom: 20px; background: linear-gradient(135deg, #3b82f6, #1d4ed8);">
+                        <i class="ti ti-chart-bar" style="font-size: 32px; color: white;"></i>
+                    </div>
+                    <h3 style="font-size: 18px; font-weight: 700; color: #1f2937; margin-bottom: 8px;">Ventas por Período</h3>
+                    <p style="font-size: 13px; color: #6b7280; margin-bottom: 20px;">Análisis de ventas, ingresos y evolución del negocio</p>
+                    <span style="display: inline-flex; align-items: center; gap: 8px; padding: 8px 20px; background: #f3f4f6; border-radius: 30px; font-size: 13px; font-weight: 500; color: #374151;">Ver Reporte →</span>
+                </a>
+                
+                <a href="/reportes/productos-mas-vendidos" class="report-card" style="background: white; border-radius: 16px; padding: 28px 20px; text-align: center; border: 1px solid #e2e8f0; text-decoration: none; transition: all 0.3s; display: block;">
+                    <div style="width: 70px; height: 70px; border-radius: 20px; display: inline-flex; align-items: center; justify-content: center; margin-bottom: 20px; background: linear-gradient(135deg, #10b981, #059669);">
+                        <i class="ti ti-trophy" style="font-size: 32px; color: white;"></i>
+                    </div>
+                    <h3 style="font-size: 18px; font-weight: 700; color: #1f2937; margin-bottom: 8px;">Productos Más Vendidos</h3>
+                    <p style="font-size: 13px; color: #6b7280; margin-bottom: 20px;">Top de productos y ranking por unidades vendidas</p>
+                    <span style="display: inline-flex; align-items: center; gap: 8px; padding: 8px 20px; background: #f3f4f6; border-radius: 30px; font-size: 13px; font-weight: 500; color: #374151;">Ver Reporte →</span>
+                </a>
+                
+                <a href="/reportes/historial" class="report-card" style="background: white; border-radius: 16px; padding: 28px 20px; text-align: center; border: 1px solid #e2e8f0; text-decoration: none; transition: all 0.3s; display: block;">
+                    <div style="width: 70px; height: 70px; border-radius: 20px; display: inline-flex; align-items: center; justify-content: center; margin-bottom: 20px; background: linear-gradient(135deg, #f59e0b, #d97706);">
+                        <i class="ti ti-history" style="font-size: 32px; color: white;"></i>
+                    </div>
+                    <h3 style="font-size: 18px; font-weight: 700; color: #1f2937; margin-bottom: 8px;">Historial de Pedidos</h3>
+                    <p style="font-size: 13px; color: #6b7280; margin-bottom: 20px;">Búsqueda avanzada y filtros por fecha y estado</p>
+                    <span style="display: inline-flex; align-items: center; gap: 8px; padding: 8px 20px; background: #f3f4f6; border-radius: 30px; font-size: 13px; font-weight: 500; color: #374151;">Ver Historial →</span>
+                </a>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div th:replace="~{fragments/layout :: scripts}"></div>
+</body>
+</html>

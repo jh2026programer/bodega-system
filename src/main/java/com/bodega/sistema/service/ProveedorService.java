@@ -1,0 +1,43 @@
+package com.bodega.sistema.service;
+
+import com.bodega.sistema.model.Proveedor;
+import com.bodega.sistema.repository.ProveedorRepository;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.stereotype.Service;
+import java.util.List;
+import java.util.Optional;
+
+@Service
+public class ProveedorService {
+    
+    @Autowired
+    private ProveedorRepository proveedorRepository;
+    
+    public List<Proveedor> listarTodos() {
+        return proveedorRepository.findAll();
+    }
+    
+    public List<Proveedor> listarActivos() {
+        return proveedorRepository.findByActivoTrue();
+    }
+    
+    public Optional<Proveedor> buscarPorId(Long id) {
+        return proveedorRepository.findById(id);
+    }
+    
+    public Proveedor guardar(Proveedor proveedor) {
+        return proveedorRepository.save(proveedor);
+    }
+    
+    public void eliminar(Long id) {
+        proveedorRepository.deleteById(id);
+    }
+    
+    public void desactivar(Long id) {
+        Optional<Proveedor> proveedor = proveedorRepository.findById(id);
+        if (proveedor.isPresent()) {
+            proveedor.get().setActivo(false);
+            proveedorRepository.save(proveedor.get());
+        }
+    }
+}
